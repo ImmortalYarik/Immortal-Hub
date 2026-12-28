@@ -1,10 +1,11 @@
 -- ════════════════════════════════════════════════
--- NYX ELITE v4 · ESP FIX
+-- IMMORTAL HUB
 -- ════════════════════════════════════════════════
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
 
 local localPlayer = Players.LocalPlayer
 
@@ -39,7 +40,7 @@ local C = {
 }
 
 local gui = Instance.new("ScreenGui")
-gui.Name = "NyxElite"
+gui.Name = "ImmortalHub"
 gui.ResetOnSpawn = false
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.IgnoreGuiInset = true
@@ -155,13 +156,13 @@ brandDotGlow.Transparency = 0.7
 brandDotGlow.Parent = brandDot
 
 local brand = Instance.new("TextLabel")
-brand.Size = UDim2.new(0, 160, 0, 28)
+brand.Size = UDim2.new(0, 280, 0, 28)
 brand.Position = UDim2.new(0, 40, 0, 7)
 brand.BackgroundTransparency = 1
-brand.Text = "NYX"
+brand.Text = "IMMORTAL HUB"
 brand.TextColor3 = C.text
 brand.Font = Enum.Font.GothamBlack
-brand.TextSize = 24
+brand.TextSize = 22
 brand.TextXAlignment = Enum.TextXAlignment.Left
 brand.ZIndex = 3
 brand.Parent = header
@@ -759,7 +760,7 @@ boomBtn.MouseButton1Click:Connect(function()
 	statusLabel.Text = ok and ("✶ " .. msg) or ("✶ " .. msg)
 end)
 
--- ════════ ESP (FIXED) ════════
+-- ESP
 local espState = { enabled = false, box = true, names = true, health = true }
 local espObjects = {}
 
@@ -799,7 +800,7 @@ local function espCreate(player)
 	espDestroy(player)
 
 	local box = Instance.new("BoxHandleAdornment")
-	box.Name = "NyxESPBox"
+	box.Name = "ImmortalESPBox"
 	box.Adornee = root
 	box.Size = Vector3.new(4, 6, 4)
 	box.AlwaysOnTop = true
@@ -809,7 +810,7 @@ local function espCreate(player)
 	box.Parent = gui
 
 	local bb = Instance.new("BillboardGui")
-	bb.Name = "NyxESPBillboard"
+	bb.Name = "ImmortalESPBillboard"
 	bb.Adornee = root
 	bb.Size = UDim2.new(0, 140, 0, 50)
 	bb.StudsOffset = Vector3.new(0, 4, 0)
@@ -917,30 +918,56 @@ Players.PlayerRemoving:Connect(function(plr)
 	espDestroy(plr)
 end)
 
--- MOVE
+-- MOVE (FIXED)
 local moveState = { speedOn = false, jumpOn = false, speed = 16, jump = 50 }
 
+local function applyMove()
+	local ch = localPlayer.Character
+	if not ch then
+		return
+	end
+	local hum = ch:FindFirstChildOfClass("Humanoid")
+	if not hum then
+		return
+	end
+
+	if moveState.speedOn and hum.WalkSpeed ~= moveState.speed then
+		hum.WalkSpeed = moveState.speed
+	end
+	if moveState.jumpOn then
+		if hum.UseJumpPower == false then
+			hum.UseJumpPower = true
+		end
+		if hum.JumpPower ~= moveState.jump then
+			hum.JumpPower = moveState.jump
+		end
+		if hum.JumpHeight ~= 0 then
+			hum.JumpHeight = 0
+		end
+	end
+end
+
 makeToggle(tabMove, 10, "Speed override", false, function(v) moveState.speedOn = v end)
-makeNumberInput(tabMove, 62, "WalkSpeed", 16, function(v) moveState.speed = v end)
+makeNumberInput(tabMove, 62, "WalkSpeed", 16, function(v)
+	moveState.speed = v
+	moveState.speedOn = true
+	applyMove()
+end)
 makeToggle(tabMove, 114, "Jump override", false, function(v) moveState.jumpOn = v end)
-makeNumberInput(tabMove, 166, "JumpPower", 50, function(v) moveState.jump = v end)
+makeNumberInput(tabMove, 166, "JumpPower", 50, function(v)
+	moveState.jump = v
+	moveState.jumpOn = true
+	applyMove()
+end)
+
+RunService.Heartbeat:Connect(function()
+	applyMove()
+end)
 
 task.spawn(function()
 	while gui.Parent do
-		task.wait(0.15)
-		local ch = localPlayer.Character
-		if ch then
-			local hum = ch:FindFirstChildOfClass("Humanoid")
-			if hum then
-				if moveState.speedOn then
-					hum.WalkSpeed = moveState.speed
-				end
-				if moveState.jumpOn then
-					hum.UseJumpPower = true
-					hum.JumpPower = moveState.jump
-				end
-			end
-		end
+		task.wait(0.05)
+		applyMove()
 	end
 end)
 
